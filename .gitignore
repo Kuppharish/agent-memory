@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+runs/
+dolphinbench/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db
+*.pdf
+.DS_Store
