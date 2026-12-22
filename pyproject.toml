@@ -1,7 +1,7 @@
 [project]
 name = "agent-memory"
 version = "0.1.0"
-description = "Bitter-lesson-friendly agent memory system starting with an immutable SQLite + FTS5 event log"
+description = "Deterministic Memory System for AI agents built on an immutable SQLite + FTS5 event log"
 requires-python = ">=3.11"
 dependencies = [
     "google-genai>=1.0.0",

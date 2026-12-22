@@ -1,4 +1,4 @@
-"""Bitter-lesson-friendly agent memory system with L2 EventLog, L1 Index, and L0 Hot Cache."""
+"""Deterministic Memory System for AI agents with L2 EventLog, L1 Index, and L0 Hot Cache."""
 
 from agent_memory.event_log import EventLog, EventRecord
 from agent_memory.pricing import CostBreakdown, UsageTotals, estimate_cost_usd

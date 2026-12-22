@@ -1,4 +1,4 @@
-# Agent Memory: Bitter-Lesson-Friendly Tiered Memory (L0 / L1 / L2)
+# Agent Memory : Deterministic Memory System for AI agents
 
 A modular AI agent memory system built on an immutable **SQLite + FTS5** raw event log (**L2**), layered with a **Lightweight Semantic Pointer Index (L1)** and a **Verbatim Standing Rules Hot Cache (L0)** — inspired by Hatchery's [*The Bitter Lesson for Agent Memory*](https://hatchery.build/blog/the-bitter-lesson-for-agent-memory) and evaluated on [DolphinBench](https://github.com/mem0ai/dolphinbench).
 
