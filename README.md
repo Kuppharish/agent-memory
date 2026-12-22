@@ -2,14 +2,33 @@
 
 A modular AI agent memory system built on an immutable **SQLite + FTS5** raw event log (**L2**), layered with a **Lightweight Semantic Pointer Index (L1)** and a **Verbatim Standing Rules Hot Cache (L0)** — inspired by Hatchery's [*The Bitter Lesson for Agent Memory*](https://hatchery.build/blog/the-bitter-lesson-for-agent-memory) and evaluated on [DolphinBench](https://github.com/mem0ai/dolphinbench).
 
-Across all **200 tasks on DolphinBench's Morgan persona** (~500K tokens / 3,400 events spanning 3.5 years) using **Gemini Helium (High)**:
-- **98.5% accuracy (197 / 200)** — **99.5% (197 / 198)** excluding 2 upstream DolphinBench missing-tool bugs (`morgan/085`, `morgan/130`), with **zero regressions** vs. the L2 raw-log baseline.
+Across the **full 600-task DolphinBench benchmark** (`alex`, `morgan`, `riley` — 13,539 events / ~1.5M tokens of history) using **Gemini Helium (High)** with our winning **Semantic Pointer L1 + Verbatim L0** architecture (`semantic_pointer_l0_l1`):
+- **95.0% overall accuracy (570 / 600)** — **95.3% (570 / 598)** excluding 2 upstream DolphinBench missing-tool bugs (`morgan/085`, `morgan/130`), with **0 errors** and **0 non-MCP leakage calls**.
+- **10.0 avg memory calls / task** · **50.2 s median latency** · **\$0.1316 / task avg eval API-equivalent cost** (\$7.88 build + \$78.97 eval = **\$86.85 total API-equivalent** across all 600 tasks).
+
+And across our controlled **4-sweep ablation on Morgan (200 tasks)**:
+- **98.5% accuracy (197 / 200)** (**99.5%** on solvable tasks) with **zero regressions** vs. the L2 raw-log baseline (193 / 200).
 - **36.7% lower total cost** (\$26.39 vs. \$41.68 API-equivalent, including the \$1.89 cache build; **-41.2%** eval cost per task).
 - **59.7% fewer memory calls** (10.1 vs. 25.0 avg; brute-force SQL `log_query` calls cut by **91.3%**) and **faster latency** (46.8 s vs. 49.9 s median; 69.4 s vs. 88.2 s p90).
 
 ---
 
-## Current Benchmark Results (DolphinBench · Morgan · 200 Tasks · `gemini-helium-high`)
+## Full 600-Task DolphinBench Results (`semantic_pointer_l0_l1` · `gemini-helium-high`)
+
+Exact per-persona metrics and tool counts are saved in [`results/dolphinbench_600_summary.json`](results/dolphinbench_600_summary.json).
+
+| Persona | Events (~Tokens) | Passed | Accuracy | Solvable Accuracy | Avg Mem Calls | Median Latency | Cache Build Cost | Eval Cost (API-equiv) | Total Cost |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **Alex Valdez** | 5,011 (~500K) | 186 / 200 | **93.0%** | 93.0% (186/200) | 9.5 | 49.1 s | \$2.96 | \$24.49 (\$0.1225/task) | \$27.45 |
+| **Morgan Chen** | 3,400 (~500K) | 197 / 200 | **98.5%** | 99.5% (197/198) | 10.1 | 46.8 s | \$1.89 | \$24.50 (\$0.1225/task) | \$26.39 |
+| **Riley Tanaka** | 5,128 (~500K) | 187 / 200 | **93.5%** | 93.5% (187/200) | 10.5 | 59.8 s | \$3.04 | \$29.98 (\$0.1499/task) | \$33.02 |
+| **All 600 Tasks** | **13,539 (~1.5M)** | **570 / 600** | **95.0%** | **95.3% (570/598)** | **10.0** | **50.2 s** | **\$7.88** | **\$78.97 (\$0.1316/task)** | **\$86.85** |
+
+*(Memory tool calls across all 600 tasks: `log_search` 2,315 · `log_read` 1,540 · `index_lookup` 1,292 · `log_query` 852 · `index_list` 17; prompt cache hit rate: **79.7%**; non-MCP leakage calls: **0**.)*
+
+---
+
+## Architecture Ablation (DolphinBench · Morgan · 200 Tasks · `gemini-helium-high`)
 
 All four sweeps ran against DolphinBench's official local stdio `mock_mcp` apps and official `grade_tool_trace` grader (`gemini-helium-medium` for `field_llm_judge`), with **0 errors** and **0 non-MCP tool leakage calls**. Exact tracked metrics live in [`results/morgan_200_comparison.json`](results/morgan_200_comparison.json).
 
